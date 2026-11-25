@@ -1,0 +1,13 @@
+services:
+  todo:
+    ports:
+      - "127.0.0.1:3000:3000"
+    networks:
+      - default
+    read_only: false
+    cap_drop: []
+    security_opt: []
+    tmpfs: []
+
+networks:
+  default: {}

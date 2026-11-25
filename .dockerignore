@@ -1,0 +1,16 @@
+.git
+.gitignore
+docker-compose.dev.yml
+node_modules
+data
+.env
+.env.*
+!.env.example
+*.log
+*.tmp
+test
+coverage
+.vscode
+.idea
+README.md
+SECURITY.md

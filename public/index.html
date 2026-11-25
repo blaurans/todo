@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Une application simple et accessible pour organiser vos listes et vos tâches.">
+    <title>À faire — Mes listes</title>
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Aller au contenu principal</a>
+
+    <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+      <symbol id="icon-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 5v14M5 12h14"></path>
+      </symbol>
+      <symbol id="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m5 12 4 4L19 6"></path>
+      </symbol>
+      <symbol id="icon-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 20h9"></path>
+        <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"></path>
+      </symbol>
+      <symbol id="icon-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 6h18M8 6V4h8v2M19 6l-1 15H6L5 6M10 11v6M14 11v6"></path>
+      </symbol>
+      <symbol id="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"></path>
+      </symbol>
+      <symbol id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"></path>
+      </symbol>
+      <symbol id="icon-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 6h12M9 12h12M9 18h12"></path>
+        <path d="m3 6 1.5 1.5L7 4.5M3 12l1.5 1.5L7 10.5M3 18l1.5 1.5L7 16.5"></path>
+      </symbol>
+      <symbol id="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m6 6 12 12M18 6 6 18"></path>
+      </symbol>
+    </svg>
+
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Listes et préférences">
+        <header class="sidebar__header">
+          <div class="brand" aria-label="À faire">
+            <span class="brand__mark" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24"><use href="#icon-list"></use></svg>
+            </span>
+            <p class="brand__name">À faire</p>
+          </div>
+          <button class="icon-button theme-toggle" id="theme-toggle" type="button" aria-label="Activer le thème sombre" aria-pressed="false" title="Activer le thème sombre">
+            <svg class="icon theme-icon theme-icon--sun" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-sun"></use></svg>
+            <svg class="icon theme-icon theme-icon--moon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-moon"></use></svg>
+          </button>
+        </header>
+
+        <section class="sidebar__content" aria-labelledby="lists-title">
+          <div class="sidebar__heading">
+            <h2 id="lists-title">Mes listes</h2>
+            <span class="count-label" id="list-count"></span>
+          </div>
+
+          <button class="button button--secondary new-list-button" id="new-list-button" type="button">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-plus"></use></svg>
+            <span>Nouvelle liste</span>
+          </button>
+
+          <div class="lists-loading" id="lists-loading" role="status">
+            <p class="visually-hidden">Chargement des listes</p>
+            <ul class="skeleton-list" aria-hidden="true">
+              <li class="skeleton-list__item"></li>
+              <li class="skeleton-list__item"></li>
+              <li class="skeleton-list__item"></li>
+            </ul>
+          </div>
+
+          <p class="sidebar-empty" id="lists-empty" hidden>Aucune liste pour le moment.</p>
+
+          <div class="sidebar-error" id="lists-error" hidden role="alert">
+            <p id="lists-error-message"></p>
+            <button class="button button--secondary button--small" id="lists-retry" type="button">Réessayer</button>
+          </div>
+
+          <nav class="lists-nav" id="lists-nav" aria-label="Vos listes" hidden>
+            <ul class="list-items" id="list-items"></ul>
+          </nav>
+        </section>
+
+        <p class="sidebar__note">Un espace simple pour avancer.</p>
+      </aside>
+
+      <main class="workspace" id="main-content" tabindex="-1">
+        <div class="workspace__inner">
+          <header class="list-header">
+            <p class="eyebrow" id="list-eyebrow">Votre espace</p>
+            <div class="list-header__title-row">
+              <h1 id="list-title">Mes tâches</h1>
+              <div class="list-actions" id="list-actions" hidden>
+                <button class="button button--ghost button--small" id="rename-list-button" type="button">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-edit"></use></svg>
+                  <span>Renommer</span>
+                </button>
+                <button class="icon-button icon-button--danger" id="delete-list-button" type="button" aria-label="Supprimer la liste" title="Supprimer la liste">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-trash"></use></svg>
+                </button>
+              </div>
+            </div>
+            <p class="list-summary" id="list-summary">Chargement de vos listes…</p>
+            <div class="progress-group" id="progress-group" hidden>
+              <progress class="progress" id="list-progress" max="100" value="0" aria-label="Progression de la liste">0 %</progress>
+              <p class="progress-label" id="progress-label">0 % terminé</p>
+            </div>
+          </header>
+
+          <section class="task-composer" id="task-composer" aria-labelledby="composer-title" hidden>
+            <h2 class="visually-hidden" id="composer-title">Ajouter une tâche</h2>
+            <form id="task-form">
+              <label class="field-label" for="task-title">Nouvelle tâche</label>
+              <div class="composer__controls">
+                <input class="text-input" id="task-title" name="title" type="text" placeholder="Que faut-il faire ?" maxlength="240" autocomplete="off" aria-describedby="task-title-hint task-form-error" required>
+                <button class="button button--primary" id="add-task-button" type="submit">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-plus"></use></svg>
+                  <span class="button__label">Ajouter</span>
+                  <span class="button__spinner" aria-hidden="true" hidden></span>
+                </button>
+              </div>
+              <p class="field-hint" id="task-title-hint">Appuyez sur Entrée pour ajouter la tâche.</p>
+              <p class="form-error" id="task-form-error" role="alert" hidden></p>
+            </form>
+          </section>
+
+          <section class="tasks-section" aria-labelledby="tasks-title">
+            <div class="tasks-section__header">
+              <h2 id="tasks-title">Tâches</h2>
+              <span class="count-label" id="tasks-count"></span>
+            </div>
+
+            <div class="content-state" id="content-state" aria-live="polite">
+              <div class="state-panel" id="state-loading">
+                <span class="state-spinner" aria-hidden="true"></span>
+                <h2>Chargement…</h2>
+                <p>Vos tâches seront affichées ici.</p>
+              </div>
+
+              <div class="state-panel state-panel--error" id="state-error" role="alert" hidden>
+                <h2>Une erreur est survenue</h2>
+                <p id="state-error-message"></p>
+                <button class="button button--secondary" id="content-retry" type="button">Réessayer</button>
+              </div>
+
+              <div class="state-panel" id="state-empty" hidden>
+                <h2>Cette liste est vide</h2>
+                <p>Ajoutez une première tâche pour commencer.</p>
+              </div>
+
+              <div class="state-panel" id="state-no-list" hidden>
+                <h2>Commencez par une liste</h2>
+                <p>Créez une liste, puis ajoutez les tâches que vous souhaitez suivre.</p>
+                <button class="button button--primary" id="state-new-list" type="button">Créer une liste</button>
+              </div>
+            </div>
+
+            <ul class="task-list" id="task-list" aria-label="Tâches de la liste" hidden></ul>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <div class="toast-region" id="toast-region" aria-live="polite" aria-relevant="additions"></div>
+
+    <dialog class="dialog" id="list-dialog" aria-labelledby="list-dialog-title" aria-describedby="list-name-hint">
+      <div class="dialog__header">
+        <div>
+          <p class="eyebrow">Organisation</p>
+          <h2 id="list-dialog-title">Nouvelle liste</h2>
+        </div>
+        <button class="icon-button" type="button" data-close-dialog aria-label="Fermer">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-close"></use></svg>
+        </button>
+      </div>
+      <form id="list-form">
+        <label class="field-label" for="list-name">Nom de la liste</label>
+        <input class="text-input" id="list-name" name="name" type="text" maxlength="80" autocomplete="off" aria-describedby="list-name-hint list-name-error" required>
+        <p class="field-hint" id="list-name-hint">80 caractères maximum.</p>
+        <p class="form-error" id="list-name-error" role="alert" hidden></p>
+        <div class="dialog__actions">
+          <button class="button button--secondary" type="button" data-close-dialog>Annuler</button>
+          <button class="button button--primary" id="list-submit" type="submit">
+            <span class="button__label">Créer la liste</span>
+            <span class="button__spinner" aria-hidden="true" hidden></span>
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="dialog" id="task-dialog" aria-labelledby="task-dialog-title" aria-describedby="task-edit-hint">
+      <div class="dialog__header">
+        <div>
+          <p class="eyebrow">Tâche</p>
+          <h2 id="task-dialog-title">Modifier la tâche</h2>
+        </div>
+        <button class="icon-button" type="button" data-close-dialog aria-label="Fermer">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-close"></use></svg>
+        </button>
+      </div>
+      <form id="task-edit-form">
+        <label class="field-label" for="task-edit-title">Titre de la tâche</label>
+        <input class="text-input" id="task-edit-title" name="title" type="text" maxlength="240" autocomplete="off" aria-describedby="task-edit-hint task-edit-error" required>
+        <p class="field-hint" id="task-edit-hint">240 caractères maximum.</p>
+        <p class="form-error" id="task-edit-error" role="alert" hidden></p>
+        <div class="dialog__actions">
+          <button class="button button--secondary" type="button" data-close-dialog>Annuler</button>
+          <button class="button button--primary" id="task-edit-submit" type="submit">
+            <span class="button__label">Enregistrer</span>
+            <span class="button__spinner" aria-hidden="true" hidden></span>
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="dialog dialog--confirm" id="delete-dialog" aria-labelledby="delete-dialog-title" aria-describedby="delete-message delete-error">
+      <div class="dialog__header">
+        <div>
+          <p class="eyebrow">Confirmation</p>
+          <h2 id="delete-dialog-title">Supprimer ?</h2>
+        </div>
+        <button class="icon-button" id="delete-close" type="button" aria-label="Fermer">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-close"></use></svg>
+        </button>
+      </div>
+      <p class="dialog__message" id="delete-message"></p>
+      <p class="dialog__warning">Cette action est définitive.</p>
+      <p class="form-error" id="delete-error" role="alert" hidden></p>
+      <div class="dialog__actions">
+        <button class="button button--secondary" id="delete-cancel" type="button">Annuler</button>
+        <button class="button button--danger" id="delete-confirm" type="button">
+          <span class="button__label">Supprimer</span>
+          <span class="button__spinner" aria-hidden="true" hidden></span>
+        </button>
+      </div>
+    </dialog>
+
+    <template id="task-item-template">
+      <li class="task-item">
+        <label class="task-checkbox">
+          <input class="task-checkbox__input" type="checkbox" data-task-action="toggle">
+          <span class="task-checkbox__box" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24"><use href="#icon-check"></use></svg>
+          </span>
+          <span class="visually-hidden">Terminée</span>
+        </label>
+        <div class="task-item__body">
+          <p class="task-item__title"></p>
+          <p class="task-item__status" aria-live="polite"></p>
+        </div>
+        <div class="task-item__actions">
+          <button class="icon-button" type="button" data-task-action="edit" aria-label="Modifier" title="Modifier">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-edit"></use></svg>
+          </button>
+          <button class="icon-button icon-button--danger" type="button" data-task-action="delete" aria-label="Supprimer" title="Supprimer">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-trash"></use></svg>
+          </button>
+        </div>
+        <span class="task-item__pending" role="status" hidden>
+          <span class="button__spinner" aria-hidden="true"></span>
+          <span>Mise à jour…</span>
+        </span>
+      </li>
+    </template>
+
+    <template id="toast-template">
+      <div class="toast">
+        <p class="toast__message"></p>
+        <button class="toast__close" type="button">Fermer</button>
+      </div>
+    </template>
+
+    <noscript>
+      <p class="noscript">Activez JavaScript pour créer et gérer vos listes et vos tâches.</p>
+    </noscript>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

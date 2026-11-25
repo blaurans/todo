@@ -1,0 +1,17 @@
+# Dépendances Node
+node_modules/
+
+# Données locales et secrets
+data/
+.env
+.env.*
+!.env.example
+
+# Logs et fichiers temporaires
+*.log
+*.tmp
+.DS_Store
+
+# Éditeurs / OS
+.vscode/
+.idea/
