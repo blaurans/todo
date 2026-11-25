@@ -77,6 +77,8 @@ sudo chown "$USER:$USER" /app/todo
 git clone https://github.com/blaurans/todo.git /app/todo
 cd /app/todo
 mkdir -p data
+# Le container tourne sous l'utilisateur node (UID/GID 1000 dans l'image).
+sudo chown -R 1000:1000 data
 docker compose up -d --build
 ```
 
