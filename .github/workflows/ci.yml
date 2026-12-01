@@ -21,8 +21,13 @@ jobs:
           cache: npm
       - name: Installer les dépendances
         run: npm ci
-      - name: Vérifier la syntaxe du frontend
-        run: node --check public/app.js
+      - name: Vérifier la syntaxe
+        run: |
+          node --check public/app.js
+          node --check server/app.js
+          node --check server/auth.js
+          node --check server/google.js
+          node --check server/index.js
       - name: Exécuter les tests
         run: npm test
       - name: Auditer les dépendances de production

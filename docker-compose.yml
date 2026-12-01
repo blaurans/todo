@@ -9,6 +9,9 @@ services:
     container_name: todo
     restart: unless-stopped
     init: true
+    env_file:
+      - path: .env
+        required: false
     environment:
       NODE_ENV: production
       PORT: 3000

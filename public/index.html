@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="./styles.css">
   </head>
   <body>
-    <a class="skip-link" href="#main-content">Aller au contenu principal</a>
+    <a class="skip-link" id="skip-link" href="#main-content" hidden>Aller au contenu principal</a>
 
     <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
       <symbol id="icon-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -38,9 +38,42 @@
       <symbol id="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
         <path d="m6 6 12 12M18 6 6 18"></path>
       </symbol>
+      <symbol id="icon-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="8" r="4"></circle>
+        <path d="M4 21a8 8 0 0 1 16 0"></path>
+      </symbol>
+      <symbol id="icon-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+        <path d="m16 17 5-5-5-5"></path>
+        <path d="M21 12H9"></path>
+      </symbol>
     </svg>
 
-    <div class="app-shell">
+    <div class="auth-loading" id="auth-loading" role="status">
+      <span class="state-spinner" aria-hidden="true"></span>
+      <p>Vérification de la session…</p>
+    </div>
+
+    <section class="auth-gate" id="auth-gate" aria-labelledby="auth-title" hidden>
+      <div class="auth-card">
+        <div class="auth-brand">
+          <span class="brand__mark" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24"><use href="#icon-list"></use></svg>
+          </span>
+          <p class="auth-brand__name">À faire</p>
+        </div>
+        <h1 id="auth-title">Vos listes, partout.</h1>
+        <p class="auth-intro">Connectez-vous avec votre compte Google pour retrouver vos listes et vos tâches sur tous vos appareils.</p>
+        <a class="button button--primary auth-button" id="google-login" href="/auth/google">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-user"></use></svg>
+          <span>Se connecter avec Google</span>
+        </a>
+        <p class="auth-note">Chaque compte dispose de ses propres listes. Aucune donnée n'est partagée entre utilisateurs.</p>
+        <p class="auth-error" id="auth-error" role="alert" hidden></p>
+      </div>
+    </section>
+
+    <div class="app-shell" id="app-shell" hidden>
       <aside class="sidebar" aria-label="Listes et préférences">
         <header class="sidebar__header">
           <div class="brand" aria-label="À faire">
@@ -86,6 +119,17 @@
             <ul class="list-items" id="list-items"></ul>
           </nav>
         </section>
+
+        <div class="sidebar__user" id="sidebar-user" hidden>
+          <span class="user-avatar" id="user-avatar" aria-hidden="true"></span>
+          <div class="user-meta">
+            <p class="user-name" id="user-name"></p>
+            <p class="user-email" id="user-email"></p>
+          </div>
+          <button class="icon-button" id="logout-button" type="button" aria-label="Se déconnecter" title="Se déconnecter">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-logout"></use></svg>
+          </button>
+        </div>
 
         <p class="sidebar__note">Un espace simple pour avancer.</p>
       </aside>

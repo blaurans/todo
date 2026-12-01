@@ -164,6 +164,86 @@ input:focus-visible,
   transform: translateY(0);
 }
 
+.auth-loading,
+.auth-gate {
+  display: grid;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: var(--space-4);
+  place-items: center;
+  background:
+    radial-gradient(circle at 15% 20%, var(--color-accent-soft), transparent 55%),
+    var(--color-background);
+}
+
+.auth-loading {
+  align-content: center;
+  gap: var(--space-4);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.auth-loading p {
+  margin: 0;
+}
+
+.auth-card {
+  width: min(100%, 28rem);
+  padding: var(--space-8) var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  text-align: center;
+}
+
+.auth-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+}
+
+.auth-brand__name {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+}
+
+.auth-card h1 {
+  margin: 0;
+  font-size: clamp(1.75rem, 6vw, 2.25rem);
+  font-weight: 750;
+  letter-spacing: -0.045em;
+  line-height: 1.15;
+}
+
+.auth-intro {
+  margin: var(--space-4) 0 var(--space-6);
+  color: var(--color-text-muted);
+}
+
+.auth-button {
+  width: 100%;
+}
+
+.auth-note {
+  margin: var(--space-5) 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+}
+
+.auth-error {
+  margin: var(--space-4) 0 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-small);
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
 .app-shell {
   display: grid;
   min-height: 100vh;
@@ -469,8 +549,55 @@ input:focus-visible,
   margin: 0 0 var(--space-3);
 }
 
+.sidebar__user {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: auto;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.user-avatar {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-size: 0.875rem;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.user-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.user-name,
+.user-email {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-name {
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.user-email {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+}
+
 .sidebar__note {
-  margin: auto 0 0;
+  margin: var(--space-3) 0 0;
   color: var(--color-text-muted);
   font-size: 0.75rem;
 }

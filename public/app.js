@@ -2,6 +2,17 @@ const byId = (id) => document.getElementById(id);
 
 const elements = {
   root: document.documentElement,
+  skipLink: byId("skip-link"),
+  appShell: byId("app-shell"),
+  authLoading: byId("auth-loading"),
+  authGate: byId("auth-gate"),
+  authError: byId("auth-error"),
+  googleLogin: byId("google-login"),
+  sidebarUser: byId("sidebar-user"),
+  userAvatar: byId("user-avatar"),
+  userName: byId("user-name"),
+  userEmail: byId("user-email"),
+  logoutButton: byId("logout-button"),
   themeToggle: byId("theme-toggle"),
   listCount: byId("list-count"),
   newListButton: byId("new-list-button"),
@@ -61,6 +72,7 @@ const elements = {
 };
 
 const state = {
+  user: null,
   lists: [],
   selectedListId: null,
   tasks: [],
@@ -77,6 +89,7 @@ let tasksController = null;
 let listDialogContext = null;
 let taskDialogContext = null;
 let deleteDialogContext = null;
+let initialAuthMessage = "";
 
 class ApiError extends Error {
   constructor(message, status = 0) {
@@ -111,6 +124,10 @@ async function request(path, { method = "GET", body, signal } = {}) {
   }
 
   if (!response.ok) {
+    if (response.status === 401) {
+      window.dispatchEvent(new Event("todo:unauthorized"));
+    }
+
     let message = getHttpErrorMessage(response.status);
 
     try {
@@ -155,6 +172,132 @@ function getHttpErrorMessage(status) {
 
 function getErrorMessage(error) {
   return error instanceof ApiError ? error.message : "Une erreur inattendue est survenue. Réessayez.";
+}
+
+function getInitials(value) {
+  const parts = String(value ?? "").trim().split(/\s+/).filter(Boolean);
+
+  if (parts.length === 0) {
+    return "?";
+  }
+  if (parts.length === 1) {
+    return parts[0].slice(0, 2).toUpperCase();
+  }
+
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
+function showLogin(message = "") {
+  listsController?.abort();
+  tasksController?.abort();
+
+  state.user = null;
+  state.lists = [];
+  state.selectedListId = null;
+  state.tasks = [];
+  state.listsStatus = "loading";
+  state.tasksStatus = "idle";
+  state.listsError = "";
+  state.tasksError = "";
+  state.pendingTaskIds.clear();
+
+  elements.appShell.hidden = true;
+  elements.skipLink.hidden = true;
+  elements.authLoading.hidden = true;
+  elements.authGate.hidden = false;
+  elements.sidebarUser.hidden = true;
+  elements.authError.textContent = message;
+  elements.authError.hidden = !message;
+
+  elements.listItems.replaceChildren();
+  elements.taskList.replaceChildren();
+  elements.listCount.textContent = "";
+  elements.tasksCount.textContent = "";
+}
+
+function showApp(user) {
+  state.user = user;
+  elements.authLoading.hidden = true;
+  elements.authGate.hidden = true;
+  elements.appShell.hidden = false;
+  elements.skipLink.hidden = false;
+  elements.sidebarUser.hidden = false;
+  elements.userName.textContent = user.name || user.email;
+  elements.userEmail.textContent = user.email;
+  elements.userEmail.title = user.email;
+  elements.userAvatar.textContent = getInitials(user.name || user.email);
+  elements.authError.textContent = "";
+  elements.authError.hidden = true;
+}
+
+function readAuthRedirect() {
+  const params = new URLSearchParams(window.location.search);
+  const result = params.get("auth");
+
+  if (!result) {
+    return;
+  }
+
+  const messages = {
+    denied: "La connexion a été annulée.",
+    invalid: "La connexion a échoué. Réessayez.",
+    expired: "La session de connexion a expiré. Réessayez.",
+    forbidden: "Ce compte Google n'est pas autorisé à accéder à cette application.",
+    error: "La connexion Google a échoué. Réessayez.",
+  };
+
+  initialAuthMessage = messages[result] ?? "";
+  params.delete("auth");
+  const query = params.toString();
+  history.replaceState(
+    null,
+    "",
+    `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`,
+  );
+}
+
+async function checkSession() {
+  try {
+    const response = await fetch("/api/auth/me", { headers: { Accept: "application/json" } });
+
+    if (response.status === 401) {
+      showLogin(initialAuthMessage);
+      return;
+    }
+    if (!response.ok) {
+      throw new Error("Session indisponible");
+    }
+
+    const payload = await response.json();
+    if (!payload?.user) {
+      throw new Error("Réponse de session invalide");
+    }
+
+    showApp(payload.user);
+    await loadLists();
+  } catch {
+    showLogin(initialAuthMessage || "Impossible de vérifier votre session. Réessayez.");
+  }
+}
+
+async function logout() {
+  if (elements.logoutButton.disabled) {
+    return;
+  }
+
+  elements.logoutButton.disabled = true;
+
+  try {
+    await fetch("/api/auth/logout", { method: "POST", headers: { Accept: "application/json" } });
+  } catch {
+    // On ferme quand même la session locale si le serveur est injoignable.
+  } finally {
+    elements.logoutButton.disabled = false;
+  }
+
+  showLogin();
+  history.replaceState(null, "", window.location.pathname);
+  elements.googleLogin.focus();
 }
 
 function toCount(value) {
@@ -1100,6 +1243,12 @@ function initializeTheme() {
 }
 
 function bindEvents() {
+  window.addEventListener("todo:unauthorized", () => {
+    showLogin("Votre session a expiré. Reconnectez-vous.");
+  });
+
+  elements.logoutButton.addEventListener("click", logout);
+
   elements.themeToggle.addEventListener("click", () => {
     applyTheme(elements.root.dataset.theme === "dark" ? "light" : "dark");
   });
@@ -1239,7 +1388,8 @@ function bindEvents() {
 }
 
 initializeTheme();
+readAuthRedirect();
 bindEvents();
 renderSidebar();
 renderWorkspace();
-loadLists();
+checkSession();

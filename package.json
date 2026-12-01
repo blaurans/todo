@@ -8,13 +8,15 @@
     "node": ">=22"
   },
   "scripts": {
-    "start": "node server/index.js",
-    "dev": "node --watch server/index.js",
+    "start": "node --env-file-if-exists=.env server/index.js",
+    "dev": "node --env-file-if-exists=.env --watch server/index.js",
     "test": "node --test",
     "check": "npm test && npm audit --omit=dev --audit-level=moderate"
   },
   "dependencies": {
+    "cookie-session": "^2.1.1",
     "express": "^5.1.0",
+    "google-auth-library": "^11.3.4",
     "helmet": "^8.1.0"
   },
   "devDependencies": {

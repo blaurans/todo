@@ -1,5 +1,8 @@
 services:
   todo:
+    environment:
+      NODE_ENV: development
+      COOKIE_SECURE: "false"
     ports:
       - "127.0.0.1:3000:3000"
     networks:

@@ -19,9 +19,20 @@ export function openDatabase(path) {
     PRAGMA synchronous = NORMAL;
     PRAGMA busy_timeout = 5000;
 
+    CREATE TABLE IF NOT EXISTS users (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      google_sub TEXT NOT NULL UNIQUE,
+      email TEXT NOT NULL,
+      name TEXT NOT NULL DEFAULT '',
+      picture TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+      updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+    );
+
     CREATE TABLE IF NOT EXISTS lists (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       name TEXT NOT NULL,
+      user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
       created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
       updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
     );
@@ -34,7 +45,17 @@ export function openDatabase(path) {
       created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
       updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
     );
+  `);
 
+  // Migration des bases créées avant l'authentification : les listes existantes
+  // restent sans propriétaire jusqu'à ce que LEGACY_OWNER_EMAIL se connecte.
+  const listColumns = database.prepare('PRAGMA table_info(lists)').all();
+  if (!listColumns.some((column) => column.name === 'user_id')) {
+    database.exec('ALTER TABLE lists ADD COLUMN user_id INTEGER REFERENCES users(id) ON DELETE CASCADE;');
+  }
+
+  database.exec(`
+    CREATE INDEX IF NOT EXISTS idx_lists_user_id ON lists(user_id);
     CREATE INDEX IF NOT EXISTS idx_tasks_list_id ON tasks(list_id);
   `);
 
